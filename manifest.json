@@ -1,8 +1,10 @@
 {
   "name": "Xearth",
   "short_name": "Xearth",
-  "description": "Xearth \u2014 Minimal Literary & Community Space",
-  "start_url": "./index.html",
+  "description": "Xearth \u2014 Educate, Agitate and Organise \u2014 Dr. B.R. Ambedkar",
+  "id": "/Xearth/",
+  "start_url": "/Xearth/",
+  "scope": "/Xearth/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
@@ -12,13 +14,13 @@
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
