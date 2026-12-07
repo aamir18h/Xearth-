@@ -1088,7 +1088,12 @@
           const parser = new DOMParser();
           const doc = parser.parseFromString(rawHtml, "text/html");
           const headingEl = doc.body ? doc.body.querySelector("h1, h2, h3") : null;
-          const titleText = (headingEl && headingEl.textContent.trim()) || (doc.title && doc.title.trim()) || file.name.replace(/\.html$/i, "");
+          let rawTitle = (headingEl && headingEl.textContent.trim()) || (doc.title && doc.title.trim()) || file.name.replace(/\.html$/i, "");
+          rawTitle = rawTitle.replace(/\.html$/i, "").trim();
+          if (!rawTitle || /^html$/i.test(rawTitle)) {
+            rawTitle = file.name.replace(/\.html$/i, "").replace(/[-_]+/g, " ").trim();
+          }
+          const titleText = rawTitle;
           const content = doc.body ? doc.body.innerHTML : rawHtml;
           const slug = file.name.replace(/\.html$/i, "");
 
@@ -1108,7 +1113,12 @@
           row.className = "file-row";
           row.innerHTML = `
             <div class="file-left">
-              <span class="file-icon">HTML</span>
+              <span class="file-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+              </span>
               <div class="file-meta">
                 <div class="file-title">${titleText}</div>
                 <div class="file-sub">${file.name}</div>
