@@ -54,8 +54,7 @@
       top: 0;
       z-index: 40;
       min-height: 74px;
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(10px);
+      background: var(--surface-soft);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -762,7 +761,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=13", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
