@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xearth-pwa-v32';
+const CACHE_NAME = 'xearth-pwa-v35';
 const ASSETS = [
   './',
   './index.html',

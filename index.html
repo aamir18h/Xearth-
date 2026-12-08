@@ -740,7 +740,7 @@
         <span>&rsaquo;</span>
       </button>
       <button class="nav-item" data-tab="contact">
-        <span>Contact</span>
+        <span>Help Request</span>
         <span>&rsaquo;</span>
       </button>
       <button class="nav-item" data-tab="collaboration">
@@ -761,7 +761,7 @@
           Xearth is a quiet, minimal digital space for poetry, reflections, and meaningful community connection.
         </p>
         <p class="panel-desc">
-          Use <strong>Donation</strong> to contribute or <strong>Contact</strong> to reach out directly. Your phone number acts as your instant Reference Number to track request status under <strong>Check Status</strong>.
+          Use <strong>Donation</strong> to contribute or <strong>Help Request</strong> to reach out directly. Your phone number acts as your instant Reference Number to track request status under <strong>Check Status</strong>.
         </p>
         <div class="about-info-stack">
           <div class="about-info-box" id="liveDateTimeBox">
@@ -801,10 +801,10 @@
         <div id="donMsg" class="status-box"></div>
       </section>
 
-      <!-- CONTACT SECTION -->
+      <!-- HELP REQUEST SECTION -->
       <section class="panel-section" id="tab-contact">
-        <h2 class="panel-title">Contact Request</h2>
-        <p class="panel-desc">All fields marked with <span class="req-star">*</span> are mandatory. Your Phone Number serves as your Reference No.</p>
+        <h2 class="panel-title">Help Request</h2>
+        <p class="panel-desc">Fill in your mandatory details (<span class="req-star">*</span>) and tap <strong>Next</strong> to save your request and unlock direct email support.</p>
         <form id="contactForm">
           <div class="form-group">
             <label for="conName">Name <span class="req-star">*</span></label>
@@ -814,9 +814,18 @@
             <label for="conPhone">Phone Number (Reference No.) <span class="req-star">*</span></label>
             <input type="tel" id="conPhone" placeholder="e.g. 9876543210" required />
           </div>
-          <button type="submit" class="submit-btn" id="conBtn">Submit</button>
+          <button type="submit" class="submit-btn" id="conBtn">Next &rsaquo;</button>
         </form>
         <div id="conMsg" class="status-box"></div>
+        <div id="conRevealBox" class="collab-reveal-box">
+          <p style="font-size: 0.86rem; color: #115e59; margin-bottom: 6px; font-weight: 600;">
+            Details saved! Tap below to open your Email app directly:
+          </p>
+          <a id="conMailLink" class="email-action-btn" href="#">
+            <span aria-hidden="true">&#9993;&#65039;</span>
+            <span>Send Help Request Email</span>
+          </a>
+        </div>
       </section>
 
       <!-- COLLABORATION SECTION -->
@@ -864,11 +873,11 @@
   </aside>
 
   <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyYyGjPHNZ_oE6u-N91Ruk2Y7FsgZ7vXFns_4zJu6ojh-tliEu0ktKRvRb54HbB4gQK/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzftYwDmIOii4TX8fP6IoS3DYMC4C1-dZEn2bRm4biQhQLYgos9IZJce6JIhVtx-6Gm/exec";
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=32", { updateViaCache: "none" }).catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=35", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
@@ -1017,42 +1026,44 @@
       }
     });
 
-    // Contact Form Submit (all fields mandatory)
+    // Help Request Form: Mandatory Name & Phone -> Next -> Saves to Sheet + Reveals Hidden Email Hyperlink (✉️)
     document.getElementById("contactForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("conBtn");
       const msg = document.getElementById("conMsg");
+      const revealBox = document.getElementById("conRevealBox");
+      const mailLink = document.getElementById("conMailLink");
       const name = document.getElementById("conName").value.trim();
       const phone = document.getElementById("conPhone").value.trim();
 
       if (!name || !phone) {
-        showMessage(msg, "Please fill in both Name (*) and Phone Number (*).", "error");
+        revealBox.classList.remove("show");
+        showMessage(msg, "Please fill in both Name (*) and Phone Number (*) first.", "error");
         return;
       }
 
-      btn.disabled = true;
-      btn.textContent = "Submitting...";
       msg.className = "status-box";
+      const prevBtnText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Saving...";
 
       try {
         await fetch(GAS_WEB_APP_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ type: "contact", name, phone })
+          body: JSON.stringify({ type: "help", name, phone })
         });
-        showMessage(
-          msg,
-          `<strong>Contact Request Sent!</strong><br>Your Reference No. is: <strong>${phone}</strong><br><small>You can check approval status anytime in Check Status using this number.</small>`,
-          "success"
-        );
-        e.target.reset();
-      } catch (err) {
-        showMessage(msg, "Network error. Please try again.", "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Submit";
-      }
+      } catch (err) {}
+
+      const recipient = ["aami18official", "gmail.com"].join("@");
+      const subject = encodeURIComponent(`Xearth Help Request — ${name}`);
+      const body = encodeURIComponent(`Name: ${name}\nPhone: ${phone}\n\nMessage:\n`);
+      mailLink.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
+      revealBox.classList.add("show");
+
+      btn.disabled = false;
+      btn.textContent = prevBtnText;
     });
 
     // Collaboration Form: Mandatory Name & Phone -> Next -> Saves to Sheet + Reveals Hidden Email Hyperlink (✉️)
@@ -1152,16 +1163,18 @@
 
     function getLikedMap() {
       try {
-        return JSON.parse(localStorage.getItem("xearth_liked_posts_v1") || "{}");
+        return JSON.parse(window.localStorage.getItem("xearth_liked_posts_v1") || "{}");
       } catch (e) {
         return {};
       }
     }
 
     function setLiked(slug, val) {
-      const map = getLikedMap();
-      map[slug] = !!val;
-      localStorage.setItem("xearth_liked_posts_v1", JSON.stringify(map));
+      try {
+        const map = getLikedMap();
+        map[slug] = !!val;
+        window.localStorage.setItem("xearth_liked_posts_v1", JSON.stringify(map));
+      } catch (e) {}
     }
 
     function isLiked(slug) {
