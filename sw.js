@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ami-aamir-bolchi-pwa-v37';
+const CACHE_NAME = 'ami-aamir-bolchi-pwa-v41';
 const ASSETS = [
   './',
   './index.html',
