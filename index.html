@@ -724,7 +724,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=18", { updateViaCache: "none" }).catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=20", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
@@ -1011,8 +1011,14 @@
           if (!rawTitle || /^html$/i.test(rawTitle)) {
             rawTitle = file.name.replace(/\.html$/i, "").replace(/[-_]+/g, " ").trim();
           }
-          // Clean poem title without author suffix
+          // Clean title without author suffix
           const poemTitle = rawTitle.replace(/\s*(?:—|–|-|by)\s*Aamir(?:\s+Hussain)?$/i, "").trim() || rawTitle;
+
+          // Auto-detect category: Poetry (কবিতা), Story (গল্প), or Play (নাটক)
+          const bodyText = doc.body ? doc.body.textContent : "";
+          const isPlay = /(?:^|\s)(?:নাটক|একাঙ্কিকা|play|drama)(?:\s|$)/im.test(bodyText) || /(?:^|[-_])(natok|play|drama)(?:[-_.]|$)/i.test(file.name);
+          const isStory = /(?:^|\s)(?:গল্প|ছোটগল্প|story)(?:\s|$)/im.test(bodyText) || /(?:^|[-_])(golpo|story|rin)(?:[-_.]|$)/i.test(file.name);
+          const categoryLabel = isPlay ? "Play" : (isStory ? "Story" : "Poetry");
 
           // Extract date from filename (YYYY-MM-DD) or post footer date if available
           let uploadDate = "";
@@ -1020,12 +1026,11 @@
           if (dateMatch) {
             uploadDate = `${dateMatch[3]}.${dateMatch[2]}.${dateMatch[1].slice(2)}`;
           } else {
-            const bodyText = doc.body ? doc.body.textContent : "";
             const dmyMatch = bodyText.match(/(\d{2}\.\d{2}\.\d{2,4})/);
             if (dmyMatch) uploadDate = dmyMatch[1];
           }
 
-          const subText = uploadDate ? `Poetry by aamir , ${uploadDate}` : "Poetry by aamir";
+          const subText = uploadDate ? `${categoryLabel} by aamir , ${uploadDate}` : `${categoryLabel} by aamir`;
           const content = doc.body ? doc.body.innerHTML : rawHtml;
           const slug = file.name.replace(/\.html$/i, "");
 
