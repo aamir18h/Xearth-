@@ -631,6 +631,38 @@
       letter-spacing: 0.05em;
       color: var(--muted);
       margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-red-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      display: inline-block;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75);
+      animation: redBlink 1.15s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes redBlink {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      }
+      50% {
+        opacity: 0.25;
+        transform: scale(0.82);
+        box-shadow: 0 0 0 5px rgba(239, 68, 68, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+      }
     }
 
     .about-info-value {
@@ -733,7 +765,7 @@
         </p>
         <div class="about-info-stack">
           <div class="about-info-box" id="liveDateTimeBox">
-            <div class="about-info-label">INDIA - IST</div>
+            <div class="about-info-label"><span>INDIA - IST</span><span class="live-red-dot" aria-hidden="true"></span></div>
             <div class="about-info-value" id="liveDateTimeText">Loading...</div>
           </div>
           <div class="about-info-box" id="visitorCountBox">
@@ -832,11 +864,11 @@
   </aside>
 
   <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzNAan9B0RKc2oHE6fDtxJeOEsnsJbRJc5XLRdCrTrWOyD3TWHGZuh2OYc5ljilQP8-rQ/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyYyGjPHNZ_oE6u-N91Ruk2Y7FsgZ7vXFns_4zJu6ojh-tliEu0ktKRvRb54HbB4gQK/exec";
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=28", { updateViaCache: "none" }).catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=32", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
@@ -1023,9 +1055,10 @@
       }
     });
 
-    // Collaboration Form: Mandatory Name & Phone -> Next -> Reveals Hidden Email Hyperlink (✉️)
-    document.getElementById("collabForm").addEventListener("submit", (e) => {
+    // Collaboration Form: Mandatory Name & Phone -> Next -> Saves to Sheet + Reveals Hidden Email Hyperlink (✉️)
+    document.getElementById("collabForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = document.getElementById("colNextBtn");
       const name = document.getElementById("colName").value.trim();
       const phone = document.getElementById("colPhone").value.trim();
       const errBox = document.getElementById("colErrorMsg");
@@ -1039,11 +1072,27 @@
       }
 
       errBox.className = "status-box";
+      const prevBtnText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ type: "collaboration", name, phone })
+        });
+      } catch (err) {}
+
       const recipient = ["aami18official", "gmail.com"].join("@");
       const subject = encodeURIComponent(`Xearth Collaboration — ${name}`);
       const body = encodeURIComponent(`Name: ${name}\nPhone: ${phone}\n\nMessage:\n`);
       mailLink.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
       revealBox.classList.add("show");
+
+      btn.disabled = false;
+      btn.textContent = prevBtnText;
     });
 
     // Live Reference Status Check
