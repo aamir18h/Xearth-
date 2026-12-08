@@ -827,6 +827,85 @@
       color: var(--text);
       line-height: 1.45;
     }
+  
+    /* Locked Content Gate */
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .lock-gate-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    .lock-gate-header {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lock-gate-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lock-gate-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .lock-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 600px) {
+      .lock-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+    }
+
+    .lock-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 14px;
+    }
+
+    .lock-box-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .lock-box-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
   </style>
 </head>
 <body>
@@ -861,9 +940,66 @@
       <div class="reader-top">
         <button class="back-btn" id="backToListBtn">&lsaquo; Back</button>
       </div>
-      <article class="post-card">
+
+      <!-- Locked Content Access & PIN Gate -->
+      <div class="lock-gate-card" id="lockGateEl" style="display: none;">
+        <div class="lock-gate-header">
+          <div class="lock-gate-title">
+            <span>&#128274;</span>
+            <span id="lockGateTitle">Locked Content</span>
+            <span class="lock-badge">Access Required</span>
+          </div>
+          <p class="lock-gate-sub" id="lockGateSub">
+            Request access with your Name &amp; Phone Number, or unlock with your Phone Number &amp; PIN after approval.
+          </p>
+        </div>
+
+        <div class="lock-grid">
+          <!-- Option 1: Request Access (Saves to Content_Access_Registry as Pending) -->
+          <div class="lock-box">
+            <h3 class="lock-box-title">1. Request Access</h3>
+            <p class="lock-box-desc">
+              Your Phone Number will be your <strong>Reference No.</strong> Status starts as <strong>Pending</strong>.
+            </p>
+            <form id="accessRequestForm">
+              <div class="form-group">
+                <label for="reqAccessName">Name <span class="req-star">*</span></label>
+                <input type="text" id="reqAccessName" placeholder="Your full name" required />
+              </div>
+              <div class="form-group">
+                <label for="reqAccessPhone">Phone Number (Reference No.) <span class="req-star">*</span></label>
+                <input type="tel" id="reqAccessPhone" placeholder="e.g. 9876543210" required />
+              </div>
+              <button type="submit" class="submit-btn" id="reqAccessBtn">Request Access</button>
+            </form>
+            <div id="reqAccessMsg" class="status-box"></div>
+          </div>
+
+          <!-- Option 2: Unlock with Phone No. & PIN -->
+          <div class="lock-box">
+            <h3 class="lock-box-title">2. Unlock with PIN</h3>
+            <p class="lock-box-desc">
+              Once approved (max within 24 hours), enter your Phone Number and PIN to open.
+            </p>
+            <form id="unlockPinForm">
+              <div class="form-group">
+                <label for="unlockPhone">Phone Number (Reference No.) <span class="req-star">*</span></label>
+                <input type="tel" id="unlockPhone" placeholder="e.g. 9876543210" required />
+              </div>
+              <div class="form-group">
+                <label for="unlockPin">Access PIN <span class="req-star">*</span></label>
+                <input type="text" id="unlockPin" inputmode="numeric" placeholder="Enter your PIN" required />
+              </div>
+              <button type="submit" class="submit-btn" id="unlockPinBtn">Unlock Content</button>
+            </form>
+            <div id="unlockPinMsg" class="status-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <article class="post-card" id="unlockedPostCard">
         <div class="post-body" id="readerBody"></div>
-        <div class="post-actions">
+        <div class="post-actions" id="readerPostActions">
           <button class="like-btn" id="readerLikeBtn" type="button" aria-label="Like post">
             <span id="readerHeartIcon">&#9825;</span>
             <span id="readerLikeCount">0</span>
@@ -1049,7 +1185,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=41", { updateViaCache: "none" }).catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=42", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
@@ -1435,14 +1571,80 @@
       sendLikeToSheet(slug, delta);
     });
 
-    function openPost(post) {
-      activePost = post;
+    // Simple Content Lock Config (Content_Access_Registry)
+    const CONTENT_ACCESS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzHuJk_Qzy9yR3ssgabhv_dNvZH6BUbBqZjfkzzSGzZkcdv_BIJjQaVkQOJkT2prtvd1w/exec";
+    const LOCKED_SLUGS = [
+      "2026-09-29-rin"
+    ];
+
+    const lockGateEl = document.getElementById("lockGateEl");
+    const unlockedPostCard = document.getElementById("unlockedPostCard");
+    const readerPostActions = document.getElementById("readerPostActions");
+    const lockGateTitle = document.getElementById("lockGateTitle");
+    const lockGateSub = document.getElementById("lockGateSub");
+    const accessRequestForm = document.getElementById("accessRequestForm");
+    const unlockPinForm = document.getElementById("unlockPinForm");
+    const reqAccessMsg = document.getElementById("reqAccessMsg");
+    const unlockPinMsg = document.getElementById("unlockPinMsg");
+
+    function isContentLocked(slug) {
+      return Array.isArray(LOCKED_SLUGS) && LOCKED_SLUGS.includes(slug);
+    }
+
+    function getSessionUnlockedMap() {
+      try {
+        return JSON.parse(window.sessionStorage.getItem("ami_unlocked_content_v1") || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function markSessionUnlocked(slug) {
+      try {
+        const map = getSessionUnlockedMap();
+        map[slug] = true;
+        window.sessionStorage.setItem("ami_unlocked_content_v1", JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function isSessionUnlocked(slug) {
+      return !!getSessionUnlockedMap()[slug];
+    }
+
+    function revealPostContent(post) {
+      if (lockGateEl) lockGateEl.style.display = "none";
+      if (unlockedPostCard) unlockedPostCard.style.display = "block";
+      if (readerPostActions) readerPostActions.style.display = "flex";
       readerBodyEl.innerHTML = post.content;
       const shareText = encodeURIComponent(`${post.title} — Read on ami aamir bolchi: ${window.location.href}`);
       readerWaBtn.href = `https://api.whatsapp.com/send?text=${shareText}`;
       renderLikeUI(post.slug);
+    }
+
+    function showLockGate(post) {
+      const contentLabel = post.displayTitle || post.title.replace(/\s+by\s+aamir$/i, "").trim() || post.slug;
+      if (lockGateTitle) lockGateTitle.textContent = contentLabel;
+      if (lockGateSub) {
+        lockGateSub.innerHTML = `"<strong>${contentLabel}</strong>" is locked. Submit Name &amp; Phone Number to request access (<strong>Pending</strong>), or enter your Phone Number &amp; PIN after approval.`;
+      }
+      if (reqAccessMsg) reqAccessMsg.className = "status-box";
+      if (unlockPinMsg) unlockPinMsg.className = "status-box";
+      if (lockGateEl) lockGateEl.style.display = "block";
+      if (unlockedPostCard) unlockedPostCard.style.display = "none";
+      if (readerPostActions) readerPostActions.style.display = "none";
+    }
+
+    function openPost(post) {
+      activePost = post;
       fileListEl.style.display = "none";
       readerViewEl.classList.add("open");
+
+      if (isContentLocked(post.slug) && !isSessionUnlocked(post.slug)) {
+        showLockGate(post);
+      } else {
+        revealPostContent(post);
+      }
+
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1450,6 +1652,105 @@
       activePost = null;
       readerViewEl.classList.remove("open");
       fileListEl.style.display = "flex";
+    }
+
+    // Submit Access Request -> Auto-fills Content_Access_Registry (Status = Pending, Reference No. = Phone No.)
+    if (accessRequestForm) {
+      accessRequestForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!activePost) return;
+
+        const btn = document.getElementById("reqAccessBtn");
+        const name = document.getElementById("reqAccessName").value.trim();
+        const phone = document.getElementById("reqAccessPhone").value.trim();
+        const contentName = activePost.displayTitle || activePost.title.replace(/\s+by\s+aamir$/i, "").trim() || activePost.slug;
+
+        if (!name || !phone) {
+          showMessage(reqAccessMsg, "Please enter both Name (*) and Phone Number (*).", "error");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Submitting...";
+        reqAccessMsg.className = "status-box";
+
+        try {
+          await fetch(CONTENT_ACCESS_WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              type: "content_access",
+              name,
+              phone,
+              contentName,
+              slug: activePost.slug
+            })
+          });
+
+          showMessage(
+            reqAccessMsg,
+            `<strong>Request Submitted!</strong><br>Content: <strong>${contentName}</strong><br>Reference No.: <strong>${phone}</strong><br>Status: <strong>Pending</strong><br><small>Once approved with a PIN, enter your Phone Number &amp; PIN on the right to unlock.</small>`,
+            "success"
+          );
+          const unlockPhoneInput = document.getElementById("unlockPhone");
+          if (unlockPhoneInput && !unlockPhoneInput.value) {
+            unlockPhoneInput.value = phone;
+          }
+          accessRequestForm.reset();
+        } catch (err) {
+          showMessage(reqAccessMsg, "Network error. Please try again.", "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Request Access";
+        }
+      });
+    }
+
+    // Verify Phone No. & PIN against Content_Access_Registry -> Open Content
+    if (unlockPinForm) {
+      unlockPinForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!activePost) return;
+
+        const btn = document.getElementById("unlockPinBtn");
+        const phone = document.getElementById("unlockPhone").value.trim();
+        const pin = document.getElementById("unlockPin").value.trim();
+        const contentName = activePost.displayTitle || activePost.title.replace(/\s+by\s+aamir$/i, "").trim() || activePost.slug;
+
+        if (!phone || !pin) {
+          showMessage(unlockPinMsg, "Please enter both Phone Number (*) and PIN (*).", "error");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Verifying...";
+        unlockPinMsg.className = "status-box";
+
+        try {
+          const url = `${CONTENT_ACCESS_WEB_APP_URL}?action=verify_access&phone=${encodeURIComponent(phone)}&pin=${encodeURIComponent(pin)}&contentName=${encodeURIComponent(contentName)}&slug=${encodeURIComponent(activePost.slug)}`;
+          const res = await fetch(url, { cache: "no-store" });
+          const data = await res.json();
+
+          if (data && data.allowed) {
+            markSessionUnlocked(activePost.slug);
+            unlockPinForm.reset();
+            revealPostContent(activePost);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            showMessage(
+              unlockPinMsg,
+              (data && data.message) || "Access is still Pending approval or Phone Number / PIN does not match.",
+              "error"
+            );
+          }
+        } catch (err) {
+          showMessage(unlockPinMsg, "Unable to verify PIN right now. Please check your connection and try again.", "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Unlock Content";
+        }
+      });
     }
 
     backToListBtn.addEventListener("click", showFileList);
@@ -1506,6 +1807,7 @@
           fileName: item.fileName,
           slug,
           title: item.title || `${poemTitle} by aamir`,
+          displayTitle: poemTitle,
           content: item.content
         };
 
@@ -1526,6 +1828,7 @@
             </div>
           </div>
           <div class="file-right">
+            ${isContentLocked(slug) ? `<span class="lock-badge">&#128274; Locked</span>` : ""}
             <span class="file-likes">&hearts; <span data-row-likes="${slug}">${likeCounts[slug]}</span></span>
             <span>&rsaquo;</span>
           </div>
