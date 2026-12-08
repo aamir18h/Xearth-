@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xearth-pwa-v21';
+const CACHE_NAME = 'xearth-pwa-v28';
 const ASSETS = [
   './',
   './index.html',
@@ -28,7 +28,20 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
-  if (url.includes('script.google.com') || url.includes('api.github.com')) {
+  if (url.includes('script.google.com') || url.includes('api.github.com') || url.includes('counterapi.dev')) {
+    return;
+  }
+  const isHtml = event.request.mode === 'navigate' || (event.request.headers.get('accept') || '').includes('text/html');
+  if (isHtml) {
+    event.respondWith(
+      fetch(event.request).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      }).catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    );
     return;
   }
   event.respondWith(

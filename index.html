@@ -568,6 +568,77 @@
       background: #fef3c7;
       color: #92400e;
     }
+
+    .req-star {
+      color: #e11d48;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .collab-reveal-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #99f6e4;
+      background: #f0fdfa;
+      display: none;
+    }
+
+    .collab-reveal-box.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .email-action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-decoration: none;
+      margin-top: 8px;
+      transition: background 0.16s ease;
+    }
+
+    .email-action-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .about-info-stack {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .about-info-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+
+    .about-info-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .about-info-value {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
@@ -640,6 +711,10 @@
         <span>Contact</span>
         <span>&rsaquo;</span>
       </button>
+      <button class="nav-item" data-tab="collaboration">
+        <span>Collaboration</span>
+        <span>&rsaquo;</span>
+      </button>
       <button class="nav-item" data-tab="status">
         <span>Check Status</span>
         <span>&rsaquo;</span>
@@ -656,27 +731,37 @@
         <p class="panel-desc">
           Use <strong>Donation</strong> to contribute or <strong>Contact</strong> to reach out directly. Your phone number acts as your instant Reference Number to track request status under <strong>Check Status</strong>.
         </p>
+        <div class="about-info-stack">
+          <div class="about-info-box" id="liveDateTimeBox">
+            <div class="about-info-label">INDIA - IST</div>
+            <div class="about-info-value" id="liveDateTimeText">Loading...</div>
+          </div>
+          <div class="about-info-box" id="visitorCountBox">
+            <div class="about-info-label">Total Visitors</div>
+            <div class="about-info-value" id="visitorCountText">Loading...</div>
+          </div>
+        </div>
       </section>
 
       <!-- DONATION SECTION -->
       <section class="panel-section" id="tab-donation">
         <h2 class="panel-title">Donation Request</h2>
-        <p class="panel-desc">Submit your details below. Your Phone Number will be generated as your Reference No.</p>
+        <p class="panel-desc">All fields marked with <span class="req-star">*</span> are mandatory. Your Phone Number will be generated as your Reference No.</p>
         <form id="donationForm">
           <div class="form-group">
-            <label for="donName">Name</label>
+            <label for="donName">Name <span class="req-star">*</span></label>
             <input type="text" id="donName" placeholder="Your full name" required />
           </div>
           <div class="form-group">
-            <label for="donPhone">Phone Number (Reference No.)</label>
+            <label for="donPhone">Phone Number (Reference No.) <span class="req-star">*</span></label>
             <input type="tel" id="donPhone" placeholder="e.g. 9876543210" required />
           </div>
           <div class="form-group">
-            <label for="donUpi">UPI ID</label>
+            <label for="donUpi">UPI ID <span class="req-star">*</span></label>
             <input type="text" id="donUpi" placeholder="e.g. name@upi" required />
           </div>
           <div class="form-group">
-            <label for="donAmount">Amount (₹)</label>
+            <label for="donAmount">Amount (₹) <span class="req-star">*</span></label>
             <input type="number" id="donAmount" min="1" placeholder="e.g. 500" required />
           </div>
           <button type="submit" class="submit-btn" id="donBtn">Submit Request</button>
@@ -687,19 +772,46 @@
       <!-- CONTACT SECTION -->
       <section class="panel-section" id="tab-contact">
         <h2 class="panel-title">Contact Request</h2>
-        <p class="panel-desc">Share your Name and Phone Number. Your Phone Number serves as your Reference No.</p>
+        <p class="panel-desc">All fields marked with <span class="req-star">*</span> are mandatory. Your Phone Number serves as your Reference No.</p>
         <form id="contactForm">
           <div class="form-group">
-            <label for="conName">Name</label>
+            <label for="conName">Name <span class="req-star">*</span></label>
             <input type="text" id="conName" placeholder="Your full name" required />
           </div>
           <div class="form-group">
-            <label for="conPhone">Phone Number (Reference No.)</label>
+            <label for="conPhone">Phone Number (Reference No.) <span class="req-star">*</span></label>
             <input type="tel" id="conPhone" placeholder="e.g. 9876543210" required />
           </div>
           <button type="submit" class="submit-btn" id="conBtn">Submit</button>
         </form>
         <div id="conMsg" class="status-box"></div>
+      </section>
+
+      <!-- COLLABORATION SECTION -->
+      <section class="panel-section" id="tab-collaboration">
+        <h2 class="panel-title">Collaboration</h2>
+        <p class="panel-desc">Fill in your mandatory details (<span class="req-star">*</span>) and tap <strong>Next</strong> to unlock direct email contact.</p>
+        <form id="collabForm">
+          <div class="form-group">
+            <label for="colName">Name <span class="req-star">*</span></label>
+            <input type="text" id="colName" placeholder="Your full name" required />
+          </div>
+          <div class="form-group">
+            <label for="colPhone">Phone Number <span class="req-star">*</span></label>
+            <input type="tel" id="colPhone" placeholder="e.g. 9876543210" required />
+          </div>
+          <button type="submit" class="submit-btn" id="colNextBtn">Next &rsaquo;</button>
+        </form>
+        <div id="colErrorMsg" class="status-box"></div>
+        <div id="colRevealBox" class="collab-reveal-box">
+          <p style="font-size: 0.86rem; color: #115e59; margin-bottom: 6px; font-weight: 600;">
+            Details verified! Tap below to open your Email app directly:
+          </p>
+          <a id="colMailLink" class="email-action-btn" href="#">
+            <span aria-hidden="true">&#9993;&#65039;</span>
+            <span>Send Collaboration Email</span>
+          </a>
+        </div>
       </section>
 
       <!-- CHECK STATUS SECTION -->
@@ -724,7 +836,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=21", { updateViaCache: "none" }).catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=28", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
@@ -765,7 +877,75 @@
       el.className = "status-box show " + type;
     }
 
-    // Donation Form Submit
+    // INDIA - IST Live Date & Time (Wed, DD:MM:YYYY  - 00:00:00 24-Hour)
+    const liveDateTimeText = document.getElementById("liveDateTimeText");
+    function updateLiveDateTime() {
+      if (!liveDateTimeText) return;
+      const now = new Date();
+      // Exact IST (UTC + 5 hours 30 minutes) calculation independent of device timezone
+      const istMs = now.getTime() + (5.5 * 60 * 60 * 1000);
+      const ist = new Date(istMs);
+      const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const pad = (n) => String(n).padStart(2, "0");
+
+      const weekday = days[ist.getUTCDay()];
+      const day = pad(ist.getUTCDate());
+      const month = pad(ist.getUTCMonth() + 1);
+      const year = ist.getUTCFullYear();
+      const hour = pad(ist.getUTCHours());
+      const minute = pad(ist.getUTCMinutes());
+      const second = pad(ist.getUTCSeconds());
+
+      liveDateTimeText.textContent = `${weekday}, ${day}:${month}:${year}  - ${hour}:${minute}:${second}`;
+    }
+    updateLiveDateTime();
+    setInterval(updateLiveDateTime, 1000);
+
+    // Visitor Count (local/browser session fallback + shared counter endpoint)
+    const visitorCountText = document.getElementById("visitorCountText");
+    async function loadVisitorCount() {
+      if (!visitorCountText) return;
+      const storageKey = "xearth_local_visit_count_v1";
+      const sessionKey = "xearth_visit_counted_session_v1";
+      let localCount = 0;
+      try {
+        localCount = parseInt(localStorage.getItem(storageKey) || "0", 10) || 0;
+        if (!sessionStorage.getItem(sessionKey)) {
+          localCount += 1;
+          localStorage.setItem(storageKey, String(localCount));
+          sessionStorage.setItem(sessionKey, "1");
+        }
+      } catch (e) {
+        localCount = Math.max(1, localCount);
+      }
+      visitorCountText.textContent = `${localCount.toLocaleString()} visits`;
+
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?action=visits`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data.visits !== "undefined" && Number(data.visits) > 0) {
+            visitorCountText.textContent = `${Number(data.visits).toLocaleString()} visits`;
+            return;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const hitFlag = sessionStorage.getItem("xearth_counterapi_hit_v1") ? "" : "/up";
+        const cRes = await fetch(`https://api.counterapi.dev/v1/aamir18h-xearth/visits${hitFlag}`, { cache: "no-store" });
+        if (cRes.ok) {
+          const cData = await cRes.json();
+          if (cData && typeof cData.count !== "undefined") {
+            sessionStorage.setItem("xearth_counterapi_hit_v1", "1");
+            visitorCountText.textContent = `${Number(cData.count).toLocaleString()} visits`;
+          }
+        }
+      } catch (e) {}
+    }
+    loadVisitorCount();
+
+    // Donation Form Submit (all fields mandatory)
     document.getElementById("donationForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("donBtn");
@@ -774,6 +954,11 @@
       const phone = document.getElementById("donPhone").value.trim();
       const upi = document.getElementById("donUpi").value.trim();
       const amount = document.getElementById("donAmount").value.trim();
+
+      if (!name || !phone || !upi || !amount || Number(amount) <= 0) {
+        showMessage(msg, "Please fill in all mandatory (*) fields before submitting.", "error");
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = "Submitting...";
@@ -788,7 +973,7 @@
         });
         showMessage(
           msg,
-          `<strong>Request Submitted!</strong><br>Your Reference No. is: <strong>${phone}</strong><br><small>You can check approval status anytime in the About tab using this number.</small>`,
+          `<strong>Request Submitted!</strong><br>Your Reference No. is: <strong>${phone}</strong><br><small>You can check approval status anytime in Check Status using this number.</small>`,
           "success"
         );
         e.target.reset();
@@ -800,13 +985,18 @@
       }
     });
 
-    // Contact Form Submit
+    // Contact Form Submit (all fields mandatory)
     document.getElementById("contactForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("conBtn");
       const msg = document.getElementById("conMsg");
       const name = document.getElementById("conName").value.trim();
       const phone = document.getElementById("conPhone").value.trim();
+
+      if (!name || !phone) {
+        showMessage(msg, "Please fill in both Name (*) and Phone Number (*).", "error");
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = "Submitting...";
@@ -821,7 +1011,7 @@
         });
         showMessage(
           msg,
-          `<strong>Contact Request Sent!</strong><br>Your Reference No. is: <strong>${phone}</strong><br><small>You can check approval status anytime in the About tab using this number.</small>`,
+          `<strong>Contact Request Sent!</strong><br>Your Reference No. is: <strong>${phone}</strong><br><small>You can check approval status anytime in Check Status using this number.</small>`,
           "success"
         );
         e.target.reset();
@@ -831,6 +1021,29 @@
         btn.disabled = false;
         btn.textContent = "Submit";
       }
+    });
+
+    // Collaboration Form: Mandatory Name & Phone -> Next -> Reveals Hidden Email Hyperlink (✉️)
+    document.getElementById("collabForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("colName").value.trim();
+      const phone = document.getElementById("colPhone").value.trim();
+      const errBox = document.getElementById("colErrorMsg");
+      const revealBox = document.getElementById("colRevealBox");
+      const mailLink = document.getElementById("colMailLink");
+
+      if (!name || !phone) {
+        revealBox.classList.remove("show");
+        showMessage(errBox, "Please fill in both Name (*) and Phone Number (*) first.", "error");
+        return;
+      }
+
+      errBox.className = "status-box";
+      const recipient = ["aami18official", "gmail.com"].join("@");
+      const subject = encodeURIComponent(`Xearth Collaboration — ${name}`);
+      const body = encodeURIComponent(`Name: ${name}\nPhone: ${phone}\n\nMessage:\n`);
+      mailLink.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
+      revealBox.classList.add("show");
     });
 
     // Live Reference Status Check
@@ -1121,6 +1334,8 @@
       }
     }
 
+    // Render immediately so posts are never blank, then sync with GitHub posts/ folder
+    renderEmbeddedFallback();
     loadGitHubFiles();
   </script>
 </body>
