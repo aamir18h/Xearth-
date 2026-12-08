@@ -9,13 +9,6 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <script>
-    window.__xearthInstallPrompt = null;
-    window.addEventListener("beforeinstallprompt", function(e) {
-      e.preventDefault();
-      window.__xearthInstallPrompt = e;
-    });
-  </script>
   <style>
     :root {
       --bg: #ffffff;
@@ -512,22 +505,6 @@
       background: var(--accent-dark);
     }
 
-    .install-steps {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.88rem;
-      color: var(--text);
-      margin-top: 12px;
-      line-height: 1.6;
-    }
-
-    .install-steps li {
-      margin-left: 18px;
-      margin-bottom: 4px;
-    }
-
     .status-box {
       margin-top: 12px;
       padding: 12px 13px;
@@ -667,10 +644,6 @@
         <span>Check Status</span>
         <span>&rsaquo;</span>
       </button>
-      <button class="nav-item" data-tab="install">
-        <span>Install</span>
-        <span>&rsaquo;</span>
-      </button>
     </div>
 
     <div class="drawer-panel">
@@ -743,22 +716,6 @@
         <div id="statusResult" class="status-box"></div>
       </section>
 
-      <!-- INSTALL SECTION -->
-      <section class="panel-section" id="tab-install">
-        <h2 class="panel-title">Install Xearth App</h2>
-        <p class="panel-desc">
-          Install Xearth on your phone or computer for fast, one-tap access anytime.
-        </p>
-        <button type="button" class="submit-btn" id="installAppBtn">Install Xearth Now</button>
-        <div id="installMsg" class="status-box"></div>
-        <div class="install-steps">
-          <strong>Manual Install (if prompt does not appear):</strong>
-          <ol>
-            <li><strong>Android (Chrome):</strong> Tap the <strong>&vellip;</strong> menu at top-right &rarr; <strong>Add to Home screen</strong> / <strong>Install app</strong>.</li>
-            <li><strong>iPhone (Safari):</strong> Tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong>.</li>
-          </ol>
-        </div>
-      </section>
     </div>
   </aside>
 
@@ -767,51 +724,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=17", { updateViaCache: "none" }).catch(() => {});
-      });
-    }
-
-    // PWA Install Handler
-    let deferredInstallPrompt = window.__xearthInstallPrompt || null;
-    const installAppBtn = document.getElementById("installAppBtn");
-    const installMsg = document.getElementById("installMsg");
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      window.__xearthInstallPrompt = e;
-    });
-
-    window.addEventListener("appinstalled", () => {
-      deferredInstallPrompt = null;
-      window.__xearthInstallPrompt = null;
-      if (installMsg) {
-        showMessage(installMsg, "<strong>Installed!</strong> Xearth has been added to your device.", "success");
-      }
-    });
-
-    if (installAppBtn) {
-      installAppBtn.addEventListener("click", async () => {
-        const promptEvent = deferredInstallPrompt || window.__xearthInstallPrompt;
-        if (promptEvent) {
-          promptEvent.prompt();
-          const choice = await promptEvent.userChoice;
-          if (choice && choice.outcome === "accepted") {
-            showMessage(installMsg, "<strong>Installing Xearth...</strong> Check your home screen.", "success");
-          } else {
-            showMessage(installMsg, "Installation was dismissed. Tap Install Xearth Now anytime or use the browser steps below.", "success");
-          }
-          deferredInstallPrompt = null;
-          window.__xearthInstallPrompt = null;
-        } else if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
-          showMessage(installMsg, "Xearth is already installed on this device.", "success");
-        } else {
-          showMessage(
-            installMsg,
-            "Browser did not show an automatic prompt. Follow the 2 quick steps below or Chrome's <strong>⋮ &rarr; Install app / Add to Home screen</strong>.",
-            "success"
-          );
-        }
+        navigator.serviceWorker.register("./sw.js?v=18", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
