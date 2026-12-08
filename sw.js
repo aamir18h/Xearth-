@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xearth-pwa-v35';
+const CACHE_NAME = 'ami-aamir-bolchi-pwa-v37';
 const ASSETS = [
   './',
   './index.html',
