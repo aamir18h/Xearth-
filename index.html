@@ -663,6 +663,10 @@
         <span>Contact</span>
         <span>&rsaquo;</span>
       </button>
+      <button class="nav-item" data-tab="status">
+        <span>Check Status</span>
+        <span>&rsaquo;</span>
+      </button>
       <button class="nav-item" data-tab="install">
         <span>Install</span>
         <span>&rsaquo;</span>
@@ -677,20 +681,8 @@
           Xearth is a quiet, minimal digital space for poetry, reflections, and meaningful community connection.
         </p>
         <p class="panel-desc">
-          Use <strong>Donation</strong> to contribute or <strong>Contact</strong> to reach out directly. Your phone number acts as your instant Reference Number to track request status.
+          Use <strong>Donation</strong> to contribute or <strong>Contact</strong> to reach out directly. Your phone number acts as your instant Reference Number to track request status under <strong>Check Status</strong>.
         </p>
-
-        <div class="divider"></div>
-        <h3 class="panel-title" style="font-size:0.98rem;">Check Request Status</h3>
-        <p class="panel-desc">Enter your Phone Number (Reference No.) to view live approval status.</p>
-        <form id="statusForm">
-          <div class="form-group">
-            <label for="statusPhone">Phone Number (Reference No.)</label>
-            <input type="tel" id="statusPhone" placeholder="e.g. 9876543210" required />
-          </div>
-          <button type="submit" class="submit-btn" id="statusBtn">Check Status</button>
-        </form>
-        <div id="statusResult" class="status-box"></div>
       </section>
 
       <!-- DONATION SECTION -->
@@ -737,6 +729,20 @@
         <div id="conMsg" class="status-box"></div>
       </section>
 
+      <!-- CHECK STATUS SECTION -->
+      <section class="panel-section" id="tab-status">
+        <h2 class="panel-title">Check Request Status</h2>
+        <p class="panel-desc">Enter your Phone Number (Reference No.) to view live approval status.</p>
+        <form id="statusForm">
+          <div class="form-group">
+            <label for="statusPhone">Phone Number (Reference No.)</label>
+            <input type="tel" id="statusPhone" placeholder="e.g. 9876543210" required />
+          </div>
+          <button type="submit" class="submit-btn" id="statusBtn">Check Status</button>
+        </form>
+        <div id="statusResult" class="status-box"></div>
+      </section>
+
       <!-- INSTALL SECTION -->
       <section class="panel-section" id="tab-install">
         <h2 class="panel-title">Install Xearth App</h2>
@@ -761,7 +767,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=13", { updateViaCache: "none" }).catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=14", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
