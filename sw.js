@@ -1,8 +1,7 @@
-const CACHE_NAME = 'xearth-pwa-v11';
+const CACHE_NAME = 'xearth-pwa-v17';
 const ASSETS = [
   './',
   './index.html',
-  '/Xearth/',
   './manifest.json',
   './logo.png',
   './icon-192.png',

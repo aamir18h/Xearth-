@@ -767,7 +767,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=14", { updateViaCache: "none" }).catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=17", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
@@ -1098,7 +1098,21 @@
           if (!rawTitle || /^html$/i.test(rawTitle)) {
             rawTitle = file.name.replace(/\.html$/i, "").replace(/[-_]+/g, " ").trim();
           }
-          const titleText = rawTitle;
+          // Clean poem title without author suffix
+          const poemTitle = rawTitle.replace(/\s*(?:—|–|-|by)\s*Aamir(?:\s+Hussain)?$/i, "").trim() || rawTitle;
+
+          // Extract date from filename (YYYY-MM-DD) or post footer date if available
+          let uploadDate = "";
+          const dateMatch = file.name.match(/(\d{4})-(\d{2})-(\d{2})/);
+          if (dateMatch) {
+            uploadDate = `${dateMatch[3]}.${dateMatch[2]}.${dateMatch[1].slice(2)}`;
+          } else {
+            const bodyText = doc.body ? doc.body.textContent : "";
+            const dmyMatch = bodyText.match(/(\d{2}\.\d{2}\.\d{2,4})/);
+            if (dmyMatch) uploadDate = dmyMatch[1];
+          }
+
+          const subText = uploadDate ? `Poetry by aamir , ${uploadDate}` : "Poetry by aamir";
           const content = doc.body ? doc.body.innerHTML : rawHtml;
           const slug = file.name.replace(/\.html$/i, "");
 
@@ -1109,7 +1123,7 @@
           const postObj = {
             fileName: file.name,
             slug,
-            title: titleText,
+            title: `${poemTitle} by aamir`,
             content
           };
 
@@ -1125,8 +1139,8 @@
                 </svg>
               </span>
               <div class="file-meta">
-                <div class="file-title">${titleText}</div>
-                <div class="file-sub">${file.name}</div>
+                <div class="file-title">${poemTitle}</div>
+                <div class="file-sub">${subText}</div>
               </div>
             </div>
             <div class="file-right">
