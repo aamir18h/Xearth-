@@ -1006,7 +1006,7 @@
               </div>
               <div class="form-group">
                 <label for="reqAccessPhone">Phone Number (Reference No.) <span class="req-star">*</span></label>
-                <input type="tel" id="reqAccessPhone" placeholder="" required />
+                <input type="tel" id="reqAccessPhone" inputmode="numeric" maxlength="15" placeholder="" required />
               </div>
               <button type="submit" class="submit-btn" id="reqAccessBtn">Request Access</button>
             </form>
@@ -1022,7 +1022,7 @@
             <form id="unlockPinForm">
               <div class="form-group">
                 <label for="unlockPhone">Phone Number (Reference No.) <span class="req-star">*</span></label>
-                <input type="tel" id="unlockPhone" placeholder="" required />
+                <input type="tel" id="unlockPhone" inputmode="numeric" maxlength="15" placeholder="" required />
               </div>
               <div class="form-group">
                 <label for="unlockPin">Access PIN <span class="req-star">*</span></label>
@@ -1129,7 +1129,7 @@
           </div>
           <div class="form-group">
             <label for="donPhone">Phone Number (Reference No.) <span class="req-star">*</span></label>
-            <input type="tel" id="donPhone" placeholder="" required />
+            <input type="tel" id="donPhone" inputmode="numeric" maxlength="15" placeholder="" required />
           </div>
           <div class="form-group">
             <label for="donUpi">UPI ID <span class="req-star">*</span></label>
@@ -1155,7 +1155,7 @@
           </div>
           <div class="form-group">
             <label for="conPhone">Phone Number (Reference No.) <span class="req-star">*</span></label>
-            <input type="tel" id="conPhone" placeholder="" required />
+            <input type="tel" id="conPhone" inputmode="numeric" maxlength="15" placeholder="" required />
           </div>
           <button type="submit" class="submit-btn" id="conBtn">Next &rsaquo;</button>
         </form>
@@ -1182,7 +1182,7 @@
           </div>
           <div class="form-group">
             <label for="colPhone">Phone Number <span class="req-star">*</span></label>
-            <input type="tel" id="colPhone" placeholder="" required />
+            <input type="tel" id="colPhone" inputmode="numeric" maxlength="15" placeholder="" required />
           </div>
           <button type="submit" class="submit-btn" id="colNextBtn">Next &rsaquo;</button>
         </form>
@@ -1205,7 +1205,7 @@
         <form id="statusForm">
           <div class="form-group">
             <label for="statusPhone">Phone Number (Reference No.)</label>
-            <input type="tel" id="statusPhone" placeholder="" required />
+            <input type="tel" id="statusPhone" inputmode="numeric" maxlength="15" placeholder="" required />
           </div>
           <button type="submit" class="submit-btn" id="statusBtn">Check Status</button>
         </form>
@@ -1230,7 +1230,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=49", { updateViaCache: "none" }).catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=50", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
@@ -1320,7 +1320,12 @@
       const btn = document.getElementById("donBtn");
       const msg = document.getElementById("donMsg");
       const name = document.getElementById("donName").value.trim();
-      const phone = document.getElementById("donPhone").value.trim();
+      const phoneCheck = normalizeAndValidatePhone(document.getElementById("donPhone").value);
+        const phone = phoneCheck.cleaned;
+        if (!phoneCheck.valid) {
+          showMessage(document.getElementById("donMsg"), "Please enter a valid 10-digit mobile number (starting with 6–9).", "error");
+          return;
+        }
       const upi = document.getElementById("donUpi").value.trim();
       const amount = document.getElementById("donAmount").value.trim();
 
@@ -1362,7 +1367,12 @@
       const revealBox = document.getElementById("conRevealBox");
       const mailLink = document.getElementById("conMailLink");
       const name = document.getElementById("conName").value.trim();
-      const phone = document.getElementById("conPhone").value.trim();
+      const phoneCheck = normalizeAndValidatePhone(document.getElementById("conPhone").value);
+        const phone = phoneCheck.cleaned;
+        if (!phoneCheck.valid) {
+          showMessage(conMsg, "Please enter a valid 10-digit mobile number (starting with 6–9).", "error");
+          return;
+        }
 
       if (!name || !phone) {
         revealBox.classList.remove("show");
@@ -1399,7 +1409,12 @@
       e.preventDefault();
       const btn = document.getElementById("colNextBtn");
       const name = document.getElementById("colName").value.trim();
-      const phone = document.getElementById("colPhone").value.trim();
+      const phoneCheck = normalizeAndValidatePhone(document.getElementById("colPhone").value);
+        const phone = phoneCheck.cleaned;
+        if (!phoneCheck.valid) {
+          showMessage(colErrorMsg, "Please enter a valid 10-digit mobile number (starting with 6–9).", "error");
+          return;
+        }
       const errBox = document.getElementById("colErrorMsg");
       const revealBox = document.getElementById("colRevealBox");
       const mailLink = document.getElementById("colMailLink");
@@ -1439,7 +1454,12 @@
       e.preventDefault();
       const btn = document.getElementById("statusBtn");
       const box = document.getElementById("statusResult");
-      const ref = document.getElementById("statusPhone").value.trim();
+      const phoneCheck = normalizeAndValidatePhone(document.getElementById("statusPhone").value);
+      const ref = phoneCheck.cleaned;
+      if (!phoneCheck.valid) {
+        showMessage(box, "Please enter a valid 10-digit mobile number (starting with 6–9).", "error");
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = "Checking...";
@@ -1613,6 +1633,15 @@
       return !!getSessionUnlockedMap()[slug];
     }
 
+    function normalizeAndValidatePhone(rawVal) {
+      const digits = String(rawVal || "").replace(/\D/g, "");
+      const cleaned = (digits.length === 12 && digits.startsWith("91")) ? digits.slice(2) : digits;
+      // Indian mobile numbers are 10 digits starting with 6, 7, 8, or 9, and not all identical digits
+      const valid = /^[6-9]\d{9}$/.test(cleaned) && !/^(\d)\1{9}$/.test(cleaned);
+      return { valid, cleaned };
+    }
+
+
     function revealPostContent(post) {
       if (lockGateEl) lockGateEl.style.display = "none";
       if (unlockedPostCard) unlockedPostCard.style.display = "block";
@@ -1664,7 +1693,12 @@
 
         const btn = document.getElementById("reqAccessBtn");
         const name = document.getElementById("reqAccessName").value.trim();
-        const phone = document.getElementById("reqAccessPhone").value.trim();
+        const phoneCheck = normalizeAndValidatePhone(document.getElementById("reqAccessPhone").value);
+        const phone = phoneCheck.cleaned;
+        if (!phoneCheck.valid) {
+          showMessage(reqAccessMsg, "Please enter a valid 10-digit mobile number (starting with 6–9).", "error");
+          return;
+        }
         const contentName = activePost.displayTitle || activePost.title.replace(/\s+by\s+aamir$/i, "").trim() || activePost.slug;
 
         if (!name || !phone) {
@@ -1716,7 +1750,12 @@
         if (!activePost) return;
 
         const btn = document.getElementById("unlockPinBtn");
-        const phone = document.getElementById("unlockPhone").value.trim();
+        const phoneCheck = normalizeAndValidatePhone(document.getElementById("unlockPhone").value);
+        const phone = phoneCheck.cleaned;
+        if (!phoneCheck.valid) {
+          showMessage(unlockPinMsg, "Please enter a valid 10-digit mobile number (starting with 6–9).", "error");
+          return;
+        }
         const pin = document.getElementById("unlockPin").value.trim();
         const contentName = activePost.displayTitle || activePost.title.replace(/\s+by\s+aamir$/i, "").trim() || activePost.slug;
 
