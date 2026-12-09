@@ -1230,7 +1230,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=51", { updateViaCache: "none" }).catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=52", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
@@ -1319,7 +1319,11 @@
       e.preventDefault();
       const btn = document.getElementById("donBtn");
       const msg = document.getElementById("donMsg");
-      const name = document.getElementById("donName").value.trim();
+      const name = document.getElementById("donName").value.trim().replace(/\s+/g, " ");
+      if (!isValidPersonName(name)) {
+        showMessage(document.getElementById("donMsg"), "Please enter a valid full name.", "error");
+        return;
+      }
       const phoneCheck = normalizeAndValidatePhone(document.getElementById("donPhone").value);
         const phone = phoneCheck.cleaned;
         if (!phoneCheck.valid) {
@@ -1366,7 +1370,11 @@
       const msg = document.getElementById("conMsg");
       const revealBox = document.getElementById("conRevealBox");
       const mailLink = document.getElementById("conMailLink");
-      const name = document.getElementById("conName").value.trim();
+      const name = document.getElementById("conName").value.trim().replace(/\s+/g, " ");
+      if (!isValidPersonName(name)) {
+        showMessage(msg, "Please enter a valid full name.", "error");
+        return;
+      }
       const phoneCheck = normalizeAndValidatePhone(document.getElementById("conPhone").value);
         const phone = phoneCheck.cleaned;
         if (!phoneCheck.valid) {
@@ -1408,7 +1416,11 @@
     document.getElementById("collabForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("colNextBtn");
-      const name = document.getElementById("colName").value.trim();
+      const name = document.getElementById("colName").value.trim().replace(/\s+/g, " ");
+      if (!isValidPersonName(name)) {
+        showMessage(document.getElementById("colErrorMsg"), "Please enter a valid full name.", "error");
+        return;
+      }
       const phoneCheck = normalizeAndValidatePhone(document.getElementById("colPhone").value);
         const phone = phoneCheck.cleaned;
         if (!phoneCheck.valid) {
@@ -1634,12 +1646,24 @@
       return !!getSessionUnlockedMap()[slug];
     }
 
-    function normalizeAndValidatePhone(rawVal) {
+function normalizeAndValidatePhone(rawVal) {
       const digits = String(rawVal || "").replace(/\D/g, "");
       const cleaned = (digits.length === 12 && digits.startsWith("91")) ? digits.slice(2) : digits;
-      // Indian mobile numbers are 10 digits starting with 6, 7, 8, or 9, and not all identical digits
       const valid = /^[6-9]\d{9}$/.test(cleaned) && !/^(\d)\1{9}$/.test(cleaned);
       return { valid, cleaned };
+    }
+
+    function isValidPersonName(rawName) {
+      const val = String(rawName || "").trim().replace(/\s+/g, " ");
+      if (val.length < 2) return false;
+      // Must contain letters (including Bengali/Hindi/Latin) and not just digits/symbols
+      if (!/[\p{L}]/u.test(val)) return false;
+      // Reject single repeated character like "Aaaaa" or "zzzz"
+      const compact = val.replace(/\s+/g, "").toLowerCase();
+      if (/^(.)\1+$/.test(compact)) return false;
+      // Reject obvious keyboard mash / random consonant spam (e.g. >= 5 consecutive non-vowels in Latin)
+      if (/[bcdfghjklmnpqrstvwxyz]{5,}/i.test(compact)) return false;
+      return true;
     }
 
 
@@ -1693,7 +1717,11 @@
         if (!activePost) return;
 
         const btn = document.getElementById("reqAccessBtn");
-        const name = document.getElementById("reqAccessName").value.trim();
+        const name = document.getElementById("reqAccessName").value.trim().replace(/\s+/g, " ");
+        if (!isValidPersonName(name)) {
+          showMessage(reqAccessMsg, "Please enter a valid full name.", "error");
+          return;
+        }
         const phoneCheck = normalizeAndValidatePhone(document.getElementById("reqAccessPhone").value);
         const phone = phoneCheck.cleaned;
         if (!phoneCheck.valid) {
