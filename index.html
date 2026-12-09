@@ -1133,11 +1133,11 @@
           </div>
           <div class="form-group">
             <label for="donUpi">UPI ID <span class="req-star">*</span></label>
-            <input type="text" id="donUpi" placeholder="e.g. name@upi" required />
+            <input type="text" id="donUpi" placeholder="" required />
           </div>
           <div class="form-group">
             <label for="donAmount">Amount (₹) <span class="req-star">*</span></label>
-            <input type="number" id="donAmount" min="1" placeholder="e.g. 500" required />
+            <input type="number" id="donAmount" min="1" placeholder="" required />
           </div>
           <button type="submit" class="submit-btn" id="donBtn">Submit Request</button>
         </form>
@@ -1230,7 +1230,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=48", { updateViaCache: "none" }).catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=49", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
