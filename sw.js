@@ -1,4 +1,4 @@
-const CACHE_NAME = "ami-aamir-bolchi-v42";
+const CACHE_NAME = "ami-aamir-bolchi-v43";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
