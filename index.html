@@ -828,6 +828,85 @@
       line-height: 1.45;
     }
   
+    /* Locked Content Gate */
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .lock-gate-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    .lock-gate-header {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lock-gate-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lock-gate-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .lock-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 600px) {
+      .lock-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+    }
+
+    .lock-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 14px;
+    }
+
+    .lock-box-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .lock-box-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+  
     .social-links-row {
       display: flex;
       align-items: center;
@@ -865,81 +944,6 @@
       transform: scale(0.96);
     }
 
-  
-    .ist-header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: nowrap;
-      min-width: 0;
-    }
-
-    .ist-left-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .ist-imp-day-slot {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      overflow: hidden;
-    }
-
-    .ist-imp-day-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      max-width: 100%;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      line-height: 1.25;
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .ist-imp-day-badge.today {
-      background: #dc2626;
-      color: #ffffff;
-      border-color: #dc2626;
-    }
-
-    .ist-imp-day-badge.upcoming {
-      background: #f0fdfa;
-      color: #0f766e;
-      border-color: #99f6e4;
-    }
-
-    .ist-imp-day-subline {
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border);
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .ist-imp-day-highlight {
-      color: #0f172a;
-      font-weight: 700;
-    }
-
   </style>
 </head>
 <body>
@@ -975,7 +979,63 @@
         <button class="back-btn" id="backToListBtn">&lsaquo; Back</button>
       </div>
 
-      <article class="post-card">
+      <!-- Locked Content Access & PIN Gate -->
+      <div class="lock-gate-card" id="lockGateEl" style="display: none;">
+        <div class="lock-gate-header">
+          <div class="lock-gate-title">
+            <span>&#128274;</span>
+            <span id="lockGateTitle">Locked Content</span>
+            <span class="lock-badge">Access Required</span>
+          </div>
+          <p class="lock-gate-sub" id="lockGateSub">
+            Request access with your Name &amp; Phone Number, or unlock with your Phone Number &amp; PIN after approval.
+          </p>
+        </div>
+
+        <div class="lock-grid">
+          <!-- Option 1: Request Access (Saves to Content_Access_Registry as Pending) -->
+          <div class="lock-box">
+            <h3 class="lock-box-title">1. Request Access</h3>
+            <p class="lock-box-desc">
+              Your Phone Number will be your <strong>Reference No.</strong> Status starts as <strong>Pending</strong>.
+            </p>
+            <form id="accessRequestForm">
+              <div class="form-group">
+                <label for="reqAccessName">Name <span class="req-star">*</span></label>
+                <input type="text" id="reqAccessName" placeholder="Your full name" required />
+              </div>
+              <div class="form-group">
+                <label for="reqAccessPhone">Phone Number (Reference No.) <span class="req-star">*</span></label>
+                <input type="tel" id="reqAccessPhone" placeholder="e.g. 9876543210" required />
+              </div>
+              <button type="submit" class="submit-btn" id="reqAccessBtn">Request Access</button>
+            </form>
+            <div id="reqAccessMsg" class="status-box"></div>
+          </div>
+
+          <!-- Option 2: Unlock with Phone No. & PIN -->
+          <div class="lock-box">
+            <h3 class="lock-box-title">2. Unlock with PIN</h3>
+            <p class="lock-box-desc">
+              Once approved (max within 24 hours), enter your Phone Number and PIN to open.
+            </p>
+            <form id="unlockPinForm">
+              <div class="form-group">
+                <label for="unlockPhone">Phone Number (Reference No.) <span class="req-star">*</span></label>
+                <input type="tel" id="unlockPhone" placeholder="e.g. 9876543210" required />
+              </div>
+              <div class="form-group">
+                <label for="unlockPin">Access PIN <span class="req-star">*</span></label>
+                <input type="text" id="unlockPin" inputmode="numeric" placeholder="Enter your PIN" required />
+              </div>
+              <button type="submit" class="submit-btn" id="unlockPinBtn">Unlock Content</button>
+            </form>
+            <div id="unlockPinMsg" class="status-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <article class="post-card" id="unlockedPostCard">
         <div class="post-body" id="readerBody"></div>
         <div class="post-actions" id="readerPostActions">
           <button class="like-btn" id="readerLikeBtn" type="button" aria-label="Like post">
@@ -1041,15 +1101,8 @@
         </p>
         <div class="about-info-stack">
           <div class="about-info-box" id="liveDateTimeBox">
-            <div class="about-info-label ist-header-row">
-              <span class="ist-left-group">
-                <span>INDIA - IST</span>
-                <span class="live-red-dot" aria-hidden="true"></span>
-              </span>
-              <span class="ist-imp-day-slot" id="istImportantDayBadgeWrap" aria-live="polite"></span>
-            </div>
+            <div class="about-info-label"><span>INDIA - IST</span><span class="live-red-dot" aria-hidden="true"></span></div>
             <div class="about-info-value" id="liveDateTimeText">Loading...</div>
-            <div class="ist-imp-day-subline" id="istImportantDaySubline">Loading important days...</div>
           </div>
           <div class="about-info-box" id="socialLinksBox">
             <div class="about-info-label">Social Links</div>
@@ -1235,118 +1288,6 @@
       el.className = "status-box show " + type;
     }
 
-
-    // Important Days beside INDIA - IST (red dot)
-    const istImportantDayBadgeWrap = document.getElementById("istImportantDayBadgeWrap");
-    const istImportantDaySubline = document.getElementById("istImportantDaySubline");
-
-    function getImportantDaysForYear(year) {
-      const indOrdinal = (yr) => {
-        const num = yr - 1947;
-        if (num <= 0) return "Independence Day";
-        const mod100 = num % 100;
-        let suffix = "th";
-        if (mod100 < 11 || mod100 > 13) {
-          if (num % 10 === 1) suffix = "st";
-          else if (num % 10 === 2) suffix = "nd";
-          else if (num % 10 === 3) suffix = "rd";
-        }
-        return `${num}${suffix} Independence Day`;
-      };
-
-      const repOrdinal = (yr) => {
-        const num = yr - 1950;
-        if (num <= 0) return "Republic Day";
-        const mod100 = num % 100;
-        let suffix = "th";
-        if (mod100 < 11 || mod100 > 13) {
-          if (num % 10 === 1) suffix = "st";
-          else if (num % 10 === 2) suffix = "nd";
-          else if (num % 10 === 3) suffix = "rd";
-        }
-        return `${num}${suffix} Republic Day`;
-      };
-
-      const raw = [
-        { m: 1, d: 1, label: "New Year Day" },
-        { m: 1, d: 12, label: "National Youth Day" },
-        { m: 1, d: 23, label: "Netaji Subhas Chandra Bose Jayanti" },
-        { m: 1, d: 26, label: repOrdinal(year) },
-        { m: 2, d: 4, label: "World Cancer Day" },
-        { m: 2, d: 21, label: "International Mother Language Day" },
-        { m: 2, d: 28, label: "National Science Day" },
-        { m: 3, d: 8, label: "International Women's Day" },
-        { m: 4, d: 14, label: "Dr. B.R. Ambedkar Jayanti" },
-        { m: 5, d: 1, label: "International Workers' Day" },
-        { m: 6, d: 5, label: "World Environment Day" },
-        { m: 8, d: 15, label: indOrdinal(year) },
-        { m: 9, d: 5, label: "Teachers' Day" },
-        { m: 10, d: 2, label: "Gandhi Jayanti" },
-        { m: 11, d: 14, label: "Children's Day" },
-        { m: 11, d: 26, label: "Constitution Day of India" },
-        { m: 12, d: 1, label: "World AIDS Day" },
-        { m: 12, d: 10, label: "Human Rights Day" },
-        { m: 12, d: 25, label: "Christmas Day" }
-      ];
-
-      const monthShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      return raw.map((item) => {
-        const dt = new Date(Date.UTC(year, item.m - 1, item.d));
-        const formattedDate = `${item.d}/${monthShort[item.m - 1]}/${year}`;
-        return {
-          ...item,
-          year,
-          utcMs: dt.getTime(),
-          formattedDate,
-          displayText: `${formattedDate} - ${item.label}`
-        };
-      });
-    }
-
-    function updateImportantDaysUI(istDateObj) {
-      if (!istImportantDayBadgeWrap && !istImportantDaySubline) return;
-
-      const yr = istDateObj.getUTCFullYear();
-      const mo = istDateObj.getUTCMonth();
-      const dy = istDateObj.getUTCDate();
-      const todayUtcMs = Date.UTC(yr, mo, dy);
-
-      const candidates = [
-        ...getImportantDaysForYear(yr - 1),
-        ...getImportantDaysForYear(yr),
-        ...getImportantDaysForYear(yr + 1)
-      ];
-
-      const todayMatches = candidates.filter((c) => c.utcMs === todayUtcMs);
-      const upcomingList = candidates.filter((c) => c.utcMs >= todayUtcMs).sort((a, b) => a.utcMs - b.utcMs);
-      const nextItem = upcomingList[0] || candidates[0];
-      const secondItem = upcomingList[1] || upcomingList[0];
-
-      // Rotate every 4 seconds between primary and next important day so user sees multiple days cleanly
-      const rotateIdx = Math.floor(Date.now() / 4000) % 2;
-      const activeItem =
-        todayMatches.length > 0
-          ? todayMatches[Math.floor(Date.now() / 4000) % todayMatches.length]
-          : (rotateIdx === 1 && secondItem ? secondItem : nextItem);
-
-      if (istImportantDayBadgeWrap && activeItem) {
-        const isToday = todayMatches.some((t) => t.utcMs === activeItem.utcMs);
-        const badgeClass = isToday ? "ist-imp-day-badge today" : "ist-imp-day-badge upcoming";
-        const prefix = isToday ? "TODAY" : "NEXT";
-        istImportantDayBadgeWrap.innerHTML = `<span class="${badgeClass}" title="${activeItem.displayText}">${prefix}: ${activeItem.formattedDate} - ${activeItem.label}</span>`;
-      }
-
-      if (istImportantDaySubline && nextItem) {
-        if (todayMatches.length > 0) {
-          istImportantDaySubline.innerHTML = `<span>Today: <span class="ist-imp-day-highlight">${todayMatches[0].displayText}</span></span>`;
-        } else {
-          const daysLeft = Math.round((nextItem.utcMs - todayUtcMs) / (24 * 60 * 60 * 1000));
-          const leftLabel = daysLeft === 0 ? "Today" : daysLeft === 1 ? "Tomorrow" : `In ${daysLeft} days`;
-          istImportantDaySubline.innerHTML = `<span>Upcoming: <span class="ist-imp-day-highlight">${nextItem.displayText}</span></span><span>${leftLabel}</span>`;
-        }
-      }
-    }
-
     // INDIA - IST Live Date & Time (Wed, DD:MM:YYYY  - 00:00:00 24-Hour)
     const liveDateTimeText = document.getElementById("liveDateTimeText");
     function updateLiveDateTime() {
@@ -1367,7 +1308,6 @@
       const second = pad(ist.getUTCSeconds());
 
       liveDateTimeText.textContent = `${weekday}, ${day}:${month}:${year}  - ${hour}:${minute}:${second}`;
-      updateImportantDaysUI(ist);
     }
     updateLiveDateTime();
     setInterval(updateLiveDateTime, 1000);
@@ -1618,14 +1558,80 @@
       sendLikeToSheet(slug, delta);
     });
 
+    // Simple Content Lock Config (Content_Access_Registry)
+    const CONTENT_ACCESS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzHuJk_Qzy9yR3ssgabhv_dNvZH6BUbBqZjfkzzSGzZkcdv_BIJjQaVkQOJkT2prtvd1w/exec";
+    const LOCKED_SLUGS = [
+      "2026-09-29-rin"
+    ];
+
+    const lockGateEl = document.getElementById("lockGateEl");
+    const unlockedPostCard = document.getElementById("unlockedPostCard");
+    const readerPostActions = document.getElementById("readerPostActions");
+    const lockGateTitle = document.getElementById("lockGateTitle");
+    const lockGateSub = document.getElementById("lockGateSub");
+    const accessRequestForm = document.getElementById("accessRequestForm");
+    const unlockPinForm = document.getElementById("unlockPinForm");
+    const reqAccessMsg = document.getElementById("reqAccessMsg");
+    const unlockPinMsg = document.getElementById("unlockPinMsg");
+
+    function isContentLocked(slug) {
+      return Array.isArray(LOCKED_SLUGS) && LOCKED_SLUGS.includes(slug);
+    }
+
+    function getSessionUnlockedMap() {
+      try {
+        return JSON.parse(window.sessionStorage.getItem("ami_unlocked_content_v1") || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function markSessionUnlocked(slug) {
+      try {
+        const map = getSessionUnlockedMap();
+        map[slug] = true;
+        window.sessionStorage.setItem("ami_unlocked_content_v1", JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function isSessionUnlocked(slug) {
+      return !!getSessionUnlockedMap()[slug];
+    }
+
+    function revealPostContent(post) {
+      if (lockGateEl) lockGateEl.style.display = "none";
+      if (unlockedPostCard) unlockedPostCard.style.display = "block";
+      if (readerPostActions) readerPostActions.style.display = "flex";
+      readerBodyEl.innerHTML = post.content;
+      const shareText = encodeURIComponent(`${post.title} — Read on ami aamir bolchi: ${window.location.href}`);
+      readerWaBtn.href = `https://api.whatsapp.com/send?text=${shareText}`;
+      renderLikeUI(post.slug);
+    }
+
+    function showLockGate(post) {
+      const contentLabel = post.displayTitle || post.title.replace(/\s+by\s+aamir$/i, "").trim() || post.slug;
+      if (lockGateTitle) lockGateTitle.textContent = contentLabel;
+      if (lockGateSub) {
+        lockGateSub.innerHTML = `"<strong>${contentLabel}</strong>" is locked. Submit Name &amp; Phone Number to request access (<strong>Pending</strong>), or enter your Phone Number &amp; PIN after approval.`;
+      }
+      if (reqAccessMsg) reqAccessMsg.className = "status-box";
+      if (unlockPinMsg) unlockPinMsg.className = "status-box";
+      if (lockGateEl) lockGateEl.style.display = "block";
+      if (unlockedPostCard) unlockedPostCard.style.display = "none";
+      if (readerPostActions) readerPostActions.style.display = "none";
+    }
+
     function openPost(post) {
       activePost = post;
       fileListEl.style.display = "none";
       readerViewEl.classList.add("open");
-      readerBodyEl.innerHTML = post.content;
-      const shareText = encodeURIComponent(`${post.title} — Read on AMI AAMIR BOLCHI: ${window.location.href}`);
-      readerWaBtn.href = `https://api.whatsapp.com/send?text=${shareText}`;
-      renderLikeUI(post.slug);
+
+      if (isContentLocked(post.slug) && !isSessionUnlocked(post.slug)) {
+        showLockGate(post);
+      } else {
+        revealPostContent(post);
+      }
+
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1633,6 +1639,105 @@
       activePost = null;
       readerViewEl.classList.remove("open");
       fileListEl.style.display = "flex";
+    }
+
+    // Submit Access Request -> Auto-fills Content_Access_Registry (Status = Pending, Reference No. = Phone No.)
+    if (accessRequestForm) {
+      accessRequestForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!activePost) return;
+
+        const btn = document.getElementById("reqAccessBtn");
+        const name = document.getElementById("reqAccessName").value.trim();
+        const phone = document.getElementById("reqAccessPhone").value.trim();
+        const contentName = activePost.displayTitle || activePost.title.replace(/\s+by\s+aamir$/i, "").trim() || activePost.slug;
+
+        if (!name || !phone) {
+          showMessage(reqAccessMsg, "Please enter both Name (*) and Phone Number (*).", "error");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Submitting...";
+        reqAccessMsg.className = "status-box";
+
+        try {
+          await fetch(CONTENT_ACCESS_WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              type: "content_access",
+              name,
+              phone,
+              contentName,
+              slug: activePost.slug
+            })
+          });
+
+          showMessage(
+            reqAccessMsg,
+            `<strong>Request Submitted!</strong><br>Content: <strong>${contentName}</strong><br>Reference No.: <strong>${phone}</strong><br>Status: <strong>Pending</strong><br><small>Once approved with a PIN, enter your Phone Number &amp; PIN on the right to unlock.</small>`,
+            "success"
+          );
+          const unlockPhoneInput = document.getElementById("unlockPhone");
+          if (unlockPhoneInput && !unlockPhoneInput.value) {
+            unlockPhoneInput.value = phone;
+          }
+          accessRequestForm.reset();
+        } catch (err) {
+          showMessage(reqAccessMsg, "Network error. Please try again.", "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Request Access";
+        }
+      });
+    }
+
+    // Verify Phone No. & PIN against Content_Access_Registry -> Open Content
+    if (unlockPinForm) {
+      unlockPinForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!activePost) return;
+
+        const btn = document.getElementById("unlockPinBtn");
+        const phone = document.getElementById("unlockPhone").value.trim();
+        const pin = document.getElementById("unlockPin").value.trim();
+        const contentName = activePost.displayTitle || activePost.title.replace(/\s+by\s+aamir$/i, "").trim() || activePost.slug;
+
+        if (!phone || !pin) {
+          showMessage(unlockPinMsg, "Please enter both Phone Number (*) and PIN (*).", "error");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Verifying...";
+        unlockPinMsg.className = "status-box";
+
+        try {
+          const url = `${CONTENT_ACCESS_WEB_APP_URL}?action=verify_access&phone=${encodeURIComponent(phone)}&pin=${encodeURIComponent(pin)}&contentName=${encodeURIComponent(contentName)}&slug=${encodeURIComponent(activePost.slug)}`;
+          const res = await fetch(url, { cache: "no-store" });
+          const data = await res.json();
+
+          if (data && data.allowed) {
+            markSessionUnlocked(activePost.slug);
+            unlockPinForm.reset();
+            revealPostContent(activePost);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            showMessage(
+              unlockPinMsg,
+              (data && data.message) || "Access is still Pending approval or Phone Number / PIN does not match.",
+              "error"
+            );
+          }
+        } catch (err) {
+          showMessage(unlockPinMsg, "Unable to verify PIN right now. Please check your connection and try again.", "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Unlock Content";
+        }
+      });
     }
 
     backToListBtn.addEventListener("click", showFileList);
